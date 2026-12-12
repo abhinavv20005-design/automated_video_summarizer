@@ -1,0 +1,13 @@
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+
+**/users.json
+**/uploads/*
+**/outputs/*
+**/highlight.mp4
+**/summary.pdf
+**/summary.pptx

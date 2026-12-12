@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Automated Video Summarizer</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #ffffff;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card {
+        width: 480px;
+        background: #0b1e2a;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 22px;
+    }
+
+    label {
+        font-size: 13px;
+        opacity: 0.85;
+        margin-top: 12px;
+        display: block;
+    }
+
+    input[type="file"], select {
+        width: 100%;
+        margin-top: 6px;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        background: #102b3c;
+        color: white;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 16px;
+        padding: 12px;
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .progress {
+        margin-top: 18px;
+        background: #122c3c;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 12px;
+        display: none;
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        transition: width 0.4s ease;
+    }
+
+    .status {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 13px;
+        opacity: 0.85;
+    }
+
+    .downloads {
+        margin-top: 20px;
+        display: none;
+    }
+
+    .downloads a {
+        display: block;
+        text-decoration: none;
+        background: #102b3c;
+        color: #00c6ff;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 11px;
+        opacity: 0.6;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🎬 Automated Video Summarizer</h1>
+
+    <form id="uploadForm">
+        <label>Choose Video File</label>
+        <input type="file" name="video" required />
+
+        <label>Summary Level</label>
+        <select name="level">
+            <option value="short">Short</option>
+            <option value="medium" selected>Medium</option>
+            <option value="detailed">Detailed</option>
+        </select>
+
+        <label>Summary Language</label>
+        <select name="summary_language">
+            <option value="same">Same as Video</option>
+            <option value="english">English</option>
+            <option value="both">Both</option>
+        </select>
+
+        <button type="submit" id="startBtn">Generate Summary</button>
+    </form>
+
+    <div class="progress" id="progressBox">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="status" id="statusText"></div>
+
+    <div class="downloads" id="downloads">
+        <a id="pdfLink" href="#" download>⬇ Download PDF Summary</a>
+        <a id="pptLink" href="#" download>⬇ Download PPT Summary</a>
+    </div>
+
+    <div class="footer">
+        Secure • Offline Processing • No Cloud Upload
+    </div>
+</div>
+
+<script>
+const form = document.getElementById("uploadForm");
+const progressBox = document.getElementById("progressBox");
+const progressBar = document.getElementById("progressBar");
+const statusText = document.getElementById("statusText");
+const downloads = document.getElementById("downloads");
+const startBtn = document.getElementById("startBtn");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    startBtn.disabled = true;
+
+    progressBox.style.display = "block";
+    progressBar.style.width = "0%";
+    statusText.innerText = "Uploading video...";
+
+    const res = await fetch("/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+    pollProgress(data.job_id);
+});
+
+function pollProgress(jobId) {
+    const interval = setInterval(async () => {
+        const res = await fetch(`/progress/${jobId}`);
+        const data = await res.json();
+
+        if (data.progress !== undefined) {
+            progressBar.style.width = data.progress + "%";
+            statusText.innerText = `Processing... ${data.progress}%`;
+        }
+
+        if (data.status === "done") {
+            clearInterval(interval);
+            statusText.innerText = "✅ Summary Ready";
+            downloads.style.display = "block";
+
+            document.getElementById("pdfLink").href = data.pdf;
+            document.getElementById("pptLink").href = data.ppt;
+
+            startBtn.disabled = false;
+        }
+
+        if (data.status === "error") {
+            clearInterval(interval);
+            statusText.innerText = "❌ Error occurred";
+            startBtn.disabled = false;
+        }
+    }, 1500);
+}
+</script>
+
+</body>
+</html>

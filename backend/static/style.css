@@ -1,0 +1,142 @@
+:root {
+  --bg: linear-gradient(135deg, #0f172a, #020617);
+  --card: rgba(255,255,255,0.08);
+  --text: #e5e7eb;
+  --input: #020617;
+  --accent: #38bdf8;
+}
+
+body.light {
+  --bg: linear-gradient(135deg, #f8fafc, #e5e7eb);
+  --card: rgba(0,0,0,0.05);
+  --text: #020617;
+  --input: #ffffff;
+  --accent: #2563eb;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+}
+
+.card {
+  background: var(--card);
+  backdrop-filter: blur(18px);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 24px;
+}
+
+label {
+  font-size: 13px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+input[type="file"],
+select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: var(--input);
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  color: #020617;
+}
+
+button:hover {
+  opacity: 0.92;
+}
+
+.progress-box {
+  display: none;
+  margin-top: 20px;
+}
+
+.progress {
+  height: 8px;
+  background: #020617;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.status {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.results {
+  display: none;
+  margin-top: 22px;
+}
+
+.results a {
+  display: block;
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.12);
+  text-align: center;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+/* Theme toggle */
+.theme-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: var(--card);
+  color: var(--text);
+}
